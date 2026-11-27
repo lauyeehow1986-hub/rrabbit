@@ -1,4 +1,4 @@
-# rrabbit
+# rrabbit <img src="https://lauyeehow1986-hub.github.io/rrabbit/logo.png" align="right" height="139" alt="rrabbit hex logo" />
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/lauyeehow1986-hub/rrabbit/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/lauyeehow1986-hub/rrabbit/actions/workflows/R-CMD-check.yaml)
