@@ -1,0 +1,6 @@
+{
+    "engine":  "rrabbit 0.1.0 (cold-start CLI)",
+    "cli_wall_sec":  0.7583,
+    "in_script_sec":  0.58,
+    "peak_ws_mb":  129.15
+}

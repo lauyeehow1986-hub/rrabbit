@@ -1,0 +1,150 @@
+---
+title: "Benchmark: rrabbit vs. OHDSI Rabbit-in-a-Hat v1.0.0"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benchmark: rrabbit vs. OHDSI Rabbit-in-a-Hat v1.0.0}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 7.6,
+  fig.height = 4.6,
+  dpi = 144
+)
+```
+
+## Methodology & Synthea OMOP CDM v5.4 Corpus
+
+To compare **`rrabbit` (`0.1.0`)** against official **OHDSI Rabbit-in-a-Hat `v1.0.0`** (`rabbitinahat-1.0.0.jar`, Java `jre1.8.0_503`), both engines were evaluated on the open-source **Synthea EHR CSV dataset** (`16` tables, `471,836` total rows, including `imaging_studies.csv`) and its matching `ScanReport.xlsx`:
+
+- **Workflow benchmark**: Load `ScanReport.xlsx`, populate Synthea-to-OMOP CDM v5.4 mappings (`8` manual tables in Java; `14` heuristic-suggested tables with `80` field rules including MI-CDM in `rrabbit`), export `.json.gz`, generate ETL documentation (`HTML`, `Markdown`, `DOCX`/`RTF`), and compile SQL.
+- **Bidirectional interoperability**: Load Java's `java_etl.json.gz` in `rrabbit::rrh_read_riah()`, and load `rrabbit`'s `r_etl.json.gz` in Java `ETL.fromFile(path, ETL.FileFormat.GzipJson)`.
+- **Governance audit**: Feed a poisoned spec (missing `gender_concept_id` `NOT NULL` and mapping raw `patients.csv.SSN` into `person_source_value`) into both tools.
+- **Full Synthea dry-run**: Compile and execute the OMOP CDM v5.4 + MI-CDM ETL in DuckDB across all `471,836` Synthea CSV rows.
+
+All reproduction scripts and JSON outputs live in [`benchmarks/`](https://github.com/lauyeehow1986-hub/rrabbit/tree/main/benchmarks).
+
+## 1. Speed Comparison (CLI & End-to-End Workflow)
+
+```{r speed-chart, echo = FALSE}
+pal <- c(java = "#1b4965", r_cold = "#6c757d", r_inproc = "#2a9d8f")
+
+cats <- c("Cold-Start CLI\n(Total Wall Time)", "In-Process\nWorkflow", "Save .json.gz\n(vs Java 512KB)", "Docs + SQL\nGeneration")
+mat_sec <- rbind(
+  "Java Rabbit-in-a-Hat v1.0.0" = c(2.1237, 0.8526, 0.2130, 0.4404),
+  "rrabbit 0.1.0" = c(0.7583, 0.7200, 0.2500, 0.1600)
+)
+
+op <- par(mar = c(5.2, 4.8, 3.2, 1.5), bty = "l")
+bp <- barplot(
+  mat_sec,
+  beside = TRUE,
+  names.arg = cats,
+  col = c(pal["java"], pal["r_inproc"]),
+  border = NA,
+  ylim = c(0, 2.55),
+  ylab = "Elapsed Time (seconds)",
+  main = "Runtime Comparison: rrabbit 0.1.0 vs. Java Rabbit-in-a-Hat v1.0.0",
+  cex.names = 0.86,
+  cex.main = 1.05
+)
+grid(nx = NA, ny = NULL, lty = "dotted", col = "#d9d9d9")
+barplot(mat_sec, beside = TRUE, col = c(pal["java"], pal["r_inproc"]), border = NA, axes = FALSE, axisnames = FALSE, add = TRUE)
+text(bp, mat_sec + 0.08, labels = sprintf("%.2fs", mat_sec), cex = 0.82, font = 2)
+legend("topright", legend = c("Java Rabbit-in-a-Hat v1.0.0 (docs crashed NPE)", "rrabbit 0.1.0 (full docs + 6 SQL dialects)"),
+       fill = c(pal["java"], pal["r_inproc"]), border = NA, bty = "n", cex = 0.88)
+par(op)
+```
+
+- **2.80x faster cold-start CLI**: `rrabbit` finished `ScanReport.xlsx` ingestion, 14-table heuristic suggestion, `.json.gz` export, HTML + Markdown + RTF doc generation, and DuckDB SQL compilation in **`0.7583 s`** wall-clock (`0.58 s` in-script, `129.15 MB` OS working set) vs. **`2.1237 s`** (`0.8526 s` internal, `75.49 MB` OS working set) for Java Rabbit-in-a-Hat.
+- **Headless reliability**: Java's `ETLMarkupDocumentGenerator` (HTML and Markdown) and `ETLWordDocumentGenerator` (DOCX) all crashed (`NullPointerException` inside Swing `MappingPanel`) in headless execution (`0 / 3` succeeded), whereas `rrabbit` generated all `3` doc formats cleanly in **`0.02 s`**.
+
+## 2. Artifact Compactness & Capability Matrix
+
+```{r cap-chart, echo = FALSE}
+op <- par(mar = c(5.2, 4.8, 3.2, 1.5), bty = "l")
+cap_scores <- rbind(
+  "Java Rabbit-in-a-Hat v1.0.0" = c(0, 0, 0, 100, 512.1),
+  "rrabbit 0.1.0" = c(3, 6, 1, 100, 11.1)
+)
+sub_mat <- cap_scores[, 1:3]
+bp <- barplot(
+  sub_mat,
+  beside = TRUE,
+  names.arg = c("Headless Doc Formats\nSucceeded", "Executable SQL\nDialects Emitted", "PII / NOT NULL\nGovernance Guards Caught"),
+  col = c("#e76f51", "#2a9d8f"),
+  border = NA,
+  ylim = c(0, 7.2),
+  ylab = "Verified Passing Count",
+  main = "Headless Documentation, SQL Execution & Governance Audit",
+  cex.names = 0.88,
+  cex.main = 1.05
+)
+grid(nx = NA, ny = NULL, lty = "dotted", col = "#d9d9d9")
+barplot(sub_mat, beside = TRUE, col = c("#e76f51", "#2a9d8f"), border = NA, axes = FALSE, axisnames = FALSE, add = TRUE)
+text(bp, sub_mat + 0.25, labels = as.character(sub_mat), cex = 0.9, font = 2)
+legend("topright", legend = c("Java Rabbit-in-a-Hat v1.0.0", "rrabbit 0.1.0"),
+       fill = c("#e76f51", "#2a9d8f"), border = NA, bty = "n", cex = 0.9)
+par(op)
+```
+
+| Capability | Java Rabbit-in-a-Hat `v1.0.0` | `rrabbit` 0.1.0 |
+| :--- | :--- | :--- |
+| **Headless HTML / Markdown / Word Docs** | Crashed (`0 / 3` — requires Swing GUI) | **`3 / 3` offline files (`0.02 s`)** |
+| **Executable Multi-Dialect SQL + DDL + Eras** | `0` (skeleton column stubs only) | **`6` dialects (`duckdb`, `postgresql`, `sqlserver`, `bigquery`, `spark`, `sqlite`)** |
+| **Bidirectional `.json.gz` Interop** | `512,078` bytes (`java_etl.json.gz`) | **`11,051` bytes (`46.3x` smaller)** — verified by `Java ETL.fromFile()` (`14` tables, `64` fields) |
+| **Poisoned Spec & PII Lint** | `0` warnings (accepted raw `SSN`) | **Blocked `MISSING_REQUIRED_FIELD` & `PII_IN_SOURCE_VALUE`** |
+
+## 3. Full 471,836-Row Synthea DuckDB Dry-Run (`1.31 s`)
+
+```{r dryrun-chart, echo = FALSE}
+tbl_names <- c("measurement", "visit_occ", "drug_exp", "proc_occ", "cond_occ", "cond_era", "drug_era", "person", "obs_period", "image_occ")
+row_vals <- c(299697, 53346, 42989, 34981, 8376, 7070, 5024, 1171, 1171, 855)
+ord <- rev(seq_along(tbl_names))
+
+op <- par(mar = c(4.5, 8.2, 3.2, 3.5), bty = "l")
+bp <- barplot(
+  row_vals[ord] / 1000,
+  names.arg = tbl_names[ord],
+  horiz = TRUE,
+  las = 1,
+  col = "#1b4965",
+  border = NA,
+  xlim = c(0, 355),
+  xlab = "Populated OMOP CDM Rows (Thousands)",
+  main = "Synthea 471,836-Row DuckDB Dry-Run: 454,681 CDM Rows in 1.31 s",
+  cex.names = 0.85,
+  cex.main = 1.02
+)
+grid(nx = NULL, ny = NA, lty = "dotted", col = "#d9d9d9")
+barplot(row_vals[ord] / 1000, horiz = TRUE, las = 1, col = "#1b4965", border = NA, axes = FALSE, axisnames = FALSE, add = TRUE)
+text(row_vals[ord] / 1000 + 8, bp, labels = format(row_vals[ord], big.mark = ","), cex = 0.78, font = 2, adj = 0)
+par(op)
+```
+
+In **`1.31 s`** (`130.8 MB` R heap), `rrabbit::rrh_dry_run()` streamed all `16` Synthea CSV files directly via DuckDB SQL views, populated **`454,681` rows across `11` OMOP CDM v5.4 + MI-CDM (`image_occurrence`) + derived Era tables**, and confirmed **`0` `NOT NULL` violations** and **`0` FK orphans**.
+
+## 4. `.json.gz` Size & Bidirectional Interop Summary
+
+```{r size-chart, echo = FALSE}
+op <- par(mar = c(5.0, 4.8, 3.2, 1.5), bty = "l")
+kb_vals <- c(512078 / 1024, 11051 / 1024)
+bp <- barplot(
+  kb_vals,
+  names.arg = c("Java Rabbit-in-a-Hat v1.0.0\n(java_etl.json.gz)", "rrabbit 0.1.0\n(r_etl.json.gz)"),
+  col = c("#6c757d", "#2a9d8f"),
+  border = NA,
+  ylim = c(0, 580),
+  ylab = "Compressed File Size (KB)",
+  main = "Rabbit-in-a-Hat .json.gz Footprint (Java ETL.fromFile() Verified)",
+  cex.main = 1.04
+)
+grid(nx = NA, ny = NULL, lty = "dotted", col = "#d9d9d9")
+barplot(kb_vals, col = c("#6c757d", "#2a9d8f"), border = NA, axes = FALSE, add = TRUE)
+text(bp, kb_vals + 22, labels = sprintf("%.1f KB", kb_vals), cex = 0.92, font = 2)
+par(op)
+```

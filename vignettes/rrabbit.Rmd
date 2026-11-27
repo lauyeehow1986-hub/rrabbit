@@ -1,0 +1,95 @@
+---
+title: "Get Started with rrabbit"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Get Started with rrabbit}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+`rrabbit` replaces the Java desktop OHDSI Rabbit-in-a-Hat application with a
+pure-R declarative OMOP Common Data Model (CDM) ETL workbench. It unifies
+`ScanReport` ingestion, heuristic auto-mapping, bidirectional
+Rabbit-in-a-Hat `.json.gz` interoperability, static DAG and PII governance,
+zero-Java multi-dialect SQL compilation, local DuckDB dry-runs, and offline
+HTML/Markdown/RTF documentation.
+
+## 1. Inspect Bundled OMOP CDM Schemas & Suggest Mappings
+
+`rrh_cdm_schema()` provides pure-R metadata for OMOP CDM v5.4, v5.3, Medical
+Imaging CDM (`image_occurrence`, `image_feature`), Stem Table routing, or
+custom CSV definitions. Given a source profile (from `rrh_read_scan_report()`
+or in-memory tables), `rrh_suggest_mappings()` proposes table and field rules:
+
+```{r suggest}
+library(rrabbit)
+
+cdm <- rrh_cdm_schema("5.4", include_mi_cdm = TRUE)
+print(cdm)
+
+demo <- rrh_demo_spec()
+sug <- rrh_suggest_mappings(demo$source_data, include_mi_cdm = TRUE)
+print(sug)
+```
+
+## 2. Validate DAG Order, Required Columns & PII Guards
+
+`rrh_plan_dag()` orders OMOP target tables topologically so parent entities
+(`person`, `visit_occurrence`) load before clinical events (`condition_occurrence`,
+`drug_exposure`, `image_occurrence`). `rrh_validate_spec()` checks required
+`NOT NULL` fields and warns if sensitive identifiers (such as `ssn`, `nric`,
+or `mrn`) are mapped unhashed into `*_source_value` columns:
+
+```{r validate}
+dag <- rrh_plan_dag(demo$spec)
+dag$execution_order
+
+val <- rrh_validate_spec(demo$spec)
+val$valid
+summary(demo$spec)
+```
+
+## 3. Compile Multi-Dialect SQL & Run an Isolated DuckDB Dry-Run
+
+`rrh_compile_sql()` targets `duckdb`, `postgresql`, `sqlserver`, `bigquery`,
+`spark`, and `sqlite` without Java. `rrh_dry_run()` executes the compiled
+DuckDB pipeline against toy or directory data and computes pre-flight data
+quality checks:
+
+```{r compile-dryrun}
+pg <- rrh_compile_sql(demo$spec, dialect = "postgresql")
+substr(pg$sql, 1L, 320L)
+
+dr <- rrh_dry_run(demo$spec, demo$source_data, stcm = demo$stcm)
+print(dr)
+dr$dq_checks
+```
+
+## 4. Interoperate with Rabbit-in-a-Hat & Generate Offline Docs
+
+Export and reload Rabbit-in-a-Hat `.json.gz` specs (`rrh_write_riah()`,
+`rrh_read_riah()`), JSON/YAML specs (`rrh_write_spec()`, `rrh_read_spec()`),
+and offline HTML/Markdown/RTF ETL docs (`rrh_write_etl_doc()`):
+
+```{r export}
+out_dir <- tempfile("rrh_vig_")
+dir.create(out_dir, recursive = TRUE)
+
+riah_gz <- file.path(out_dir, "demo_etl.json.gz")
+rrh_write_riah(demo$spec, riah_gz)
+spec_rt <- rrh_read_riah(riah_gz)
+length(spec_rt$table_mappings)
+
+doc_html <- file.path(out_dir, "etl_doc.html")
+rrh_write_etl_doc(demo$spec, doc_html)
+file.exists(doc_html)
+
+unlink(out_dir, recursive = TRUE)
+```

@@ -1,0 +1,18 @@
+{
+    "engine":  "Java Rabbit-in-a-Hat v1.0.0",
+    "cli_wall_sec":  2.1237,
+    "peak_ws_mb":  75.49,
+    "load_build_sec":  0.1992,
+    "save_gz_sec":  0.213,
+    "docs_attempt_sec":  0.4335,
+    "sql_gen_sec":  0.0069,
+    "internal_total_sec":  0.8526,
+    "table_maps":  8,
+    "sql_files":  8,
+    "gz_bytes":  512078,
+    "html_headless_ok":  false,
+    "md_headless_ok":  false,
+    "docx_headless_ok":  false,
+    "sql_executable":  false,
+    "poison_pii_warnings":  0
+}

@@ -1,0 +1,68 @@
+url: https://lauyeehow1986-hub.github.io/rrabbit/
+template:
+  bootstrap: 5
+
+home:
+  title: "rrabbit: Privacy-Preserving Declarative OMOP Mapping Workbench"
+  description: >
+    Pure-R and DuckDB replacement for OHDSI Rabbit-in-a-Hat supporting OMOP
+    CDM v5.4, v5.3, MI-CDM, Stem Table routing, bidirectional .json.gz interop,
+    DAG and PII governance, multi-dialect SQL compilation, DuckDB dry-runs,
+    and offline ETL documentation.
+  links:
+    - text: Benchmark vs. Java Rabbit-in-a-Hat
+      href: articles/benchmark.html
+    - text: Source & Benchmark Scripts
+      href: https://github.com/lauyeehow1986-hub/rrabbit/tree/main/benchmarks
+    - text: Companion Profiler (rwhiterabbit)
+      href: https://lauyeehow1986-hub.github.io/rwhiterabbit/
+    - text: Companion Mapper (rusagi)
+      href: https://lauyeehow1986-hub.github.io/rusagi/
+
+navbar:
+  structure:
+    left: [intro, reference, benchmark, news]
+    right: [search, github]
+  components:
+    benchmark:
+      text: Benchmark
+      href: articles/benchmark.html
+
+reference:
+  - title: "OMOP CDM Schemas & Demo Corpus"
+    desc: "Bundled OMOP CDM v5.4, v5.3, Medical Imaging CDM, Stem Table, custom CSV targets, and synthetic demo workflow."
+    contents:
+      - rrh_cdm_schema
+      - rrh_demo_spec
+      - print.rrh_cdm_schema
+  - title: "ScanReport Ingestion & Auto-Mapping"
+    desc: "Read Java WhiteRabbit / rwhiterabbit Excel and JSON scan reports and propose heuristic CDM mappings."
+    contents:
+      - rrh_read_scan_report
+      - rrh_suggest_mappings
+  - title: "Declarative Spec Builder & Interoperability"
+    desc: "Pipeable specification authoring, SSSOM/STCM/Usagi crosswalks, JSON/YAML I/O, and bidirectional Java Rabbit-in-a-Hat .json.gz support."
+    contents:
+      - rrh_new_spec
+      - rrh_add_table_mapping
+      - rrh_add_field_mapping
+      - rrh_attach_vocab_mappings
+      - rrh_write_spec
+      - rrh_read_riah
+      - print.rrh_etl_spec
+      - summary.rrh_etl_spec
+  - title: "DAG Planning, Static PII Governance, Compilation & Dry-Run"
+    desc: "Topological load ordering, required field & PII lints, 6-dialect SQL / dplyr / targets compilation, DuckDB dry-runs, ETL docs, and Shiny workbench."
+    contents:
+      - rrh_plan_dag
+      - rrh_validate_spec
+      - rrh_compile_sql
+      - rrh_compile_dplyr
+      - rrh_compile_targets
+      - rrh_dry_run
+      - print.rrh_dry_run
+      - rrh_write_etl_doc
+      - rrh_launch_app
+  - title: "Package Overview"
+    contents:
+      - rrabbit-package

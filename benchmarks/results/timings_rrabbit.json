@@ -1,0 +1,68 @@
+{
+  "load_suggest_sec": 0.31,
+  "save_gz_sec": 0.25,
+  "docs_all_3_sec": 0.02,
+  "sql_all_6_dialects_sec": 0.14,
+  "total_workflow_sec": 0.72,
+  "dry_run_synthea_sec": 1.31,
+  "gz_bytes": 11051,
+  "n_suggested_tables": 14,
+  "n_suggested_fields": 80,
+  "java_import_table_maps": 8,
+  "java_import_field_maps": 36,
+  "poison_valid": false,
+  "poison_error_codes": ["MISSING_REQUIRED_FIELD", "PII_IN_SOURCE_VALUE"],
+  "poison_pii_count": 1,
+  "synthea_spec_valid": true,
+  "synthea_dry_run_passed": true,
+  "synthea_total_cdm_rows": 454681,
+  "synthea_null_violations": 0,
+  "synthea_fk_orphans": 0,
+  "synthea_table_counts": [
+    {
+      "table_name": "person",
+      "n_rows": 1171
+    },
+    {
+      "table_name": "visit_occurrence",
+      "n_rows": 53346
+    },
+    {
+      "table_name": "condition_occurrence",
+      "n_rows": 8376
+    },
+    {
+      "table_name": "drug_exposure",
+      "n_rows": 42989
+    },
+    {
+      "table_name": "procedure_occurrence",
+      "n_rows": 34981
+    },
+    {
+      "table_name": "measurement",
+      "n_rows": 299697
+    },
+    {
+      "table_name": "image_occurrence",
+      "n_rows": 855
+    },
+    {
+      "table_name": "observation_period",
+      "n_rows": 1171
+    },
+    {
+      "table_name": "condition_era",
+      "n_rows": 7070
+    },
+    {
+      "table_name": "drug_era",
+      "n_rows": 5024
+    },
+    {
+      "table_name": "cdm_source",
+      "n_rows": 1
+    }
+  ],
+  "peak_r_heap_mb": 130.8
+}
