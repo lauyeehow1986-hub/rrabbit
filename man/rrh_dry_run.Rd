@@ -8,7 +8,9 @@ rrh_dry_run(
   spec,
   source_data,
   stcm = NULL,
+  concept = NULL,
   run_eras = TRUE,
+  route_by_domain = FALSE,
   keep_tables = TRUE,
   threads = NULL
 )
@@ -22,8 +24,17 @@ rrh_dry_run(
 \item{stcm}{Optional \code{SOURCE_TO_CONCEPT_MAP} data.frame (overrides
 \code{spec$vocab_mappings} when supplied).}
 
+\item{concept}{Optional OMOP \code{concept} vocabulary data.frame containing at
+least \code{concept_id} and \code{domain_id}. When supplied, enables \code{fkDomain}
+routing (when \code{route_by_domain = TRUE}) and reports \code{fk_domain_violations}
+in \code{dq_checks}. Default \code{NULL}.}
+
 \item{run_eras}{Logical; generate derived \code{observation_period},
 \code{condition_era}, \code{drug_era}, and \code{cdm_source} tables. Default \code{TRUE}.}
+
+\item{route_by_domain}{Logical; route mapped events to the OMOP table
+matching \code{concept.domain_id}. Requires \code{concept} to be provided. Default
+\code{FALSE}.}
 
 \item{keep_tables}{Logical; return populated OMOP CDM data frames inside
 \code{result$tables} (set \code{FALSE} on huge tables if only counts/DQ are needed).

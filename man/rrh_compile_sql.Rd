@@ -10,6 +10,7 @@ rrh_compile_sql(
   include_ddl = TRUE,
   include_eras = TRUE,
   qualify_schemas = FALSE,
+  route_by_domain = FALSE,
   path = NULL
 )
 }
@@ -29,11 +30,18 @@ are mapped. Default \code{TRUE}.}
 \item{qualify_schemas}{Logical; qualify table names with
 \code{spec$source_schema_name} and \code{spec$cdm_schema_name}. Default \code{FALSE}.}
 
+\item{route_by_domain}{Logical; emit post-load \code{fkDomain} routing SQL that
+moves mapped events to the OMOP table matching \code{concept.domain_id} (e.g.,
+SNOMED Observation/Measurement/Condition codes appearing in a procedures
+extract). Requires a \code{concept} table in the target CDM schema. Default
+\code{FALSE}.}
+
 \item{path}{Optional file path to write the compiled SQL script.}
 }
 \value{
 A list with \code{dialect}, \code{ddl} (character vector), \code{dml} (character
-vector), \code{eras} (character vector), and \code{sql} (combined script string).
+vector), \code{domain_routing} (character vector), \code{eras} (character vector),
+and \code{sql} (combined script string).
 }
 \description{
 Translates an \code{rrh_etl_spec} into topologically ordered Data Definition

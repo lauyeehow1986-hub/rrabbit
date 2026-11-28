@@ -13,8 +13,15 @@
 #'   `.csv`, `.tsv`, or `.parquet` source files.
 #' @param stcm Optional `SOURCE_TO_CONCEPT_MAP` data.frame (overrides
 #'   `spec$vocab_mappings` when supplied).
+#' @param concept Optional OMOP `concept` vocabulary data.frame containing at
+#'   least `concept_id` and `domain_id`. When supplied, enables `fkDomain`
+#'   routing (when `route_by_domain = TRUE`) and reports `fk_domain_violations`
+#'   in `dq_checks`. Default `NULL`.
 #' @param run_eras Logical; generate derived `observation_period`,
 #'   `condition_era`, `drug_era`, and `cdm_source` tables. Default `TRUE`.
+#' @param route_by_domain Logical; route mapped events to the OMOP table
+#'   matching `concept.domain_id`. Requires `concept` to be provided. Default
+#'   `FALSE`.
 #' @param keep_tables Logical; return populated OMOP CDM data frames inside
 #'   `result$tables` (set `FALSE` on huge tables if only counts/DQ are needed).
 #'   Default `TRUE`.
@@ -31,7 +38,9 @@ rrh_dry_run <- function(
   spec,
   source_data,
   stcm = NULL,
+  concept = NULL,
   run_eras = TRUE,
+  route_by_domain = FALSE,
   keep_tables = TRUE,
   threads = NULL
 ) {
@@ -79,14 +88,36 @@ rrh_dry_run <- function(
   }
   DBI::dbWriteTable(con, "stcm", stcm_use, overwrite = TRUE)
 
-  compiled <- rrh_compile_sql(spec, dialect = "duckdb", include_ddl = TRUE, include_eras = run_eras, qualify_schemas = FALSE)
-  for (stmt in c(compiled$ddl, compiled$dml, compiled$eras)) {
+  has_concept <- FALSE
+  if (!is.null(concept)) {
+    if (!is.data.frame(concept) || !all(c("concept_id", "domain_id") %in% names(concept))) {
+      stop("`concept` must be a data.frame with at least `concept_id` and `domain_id` columns.", call. = FALSE)
+    }
+    DBI::dbWriteTable(con, "concept", as.data.frame(concept, stringsAsFactors = FALSE), overwrite = TRUE)
+    has_concept <- TRUE
+  }
+  if (isTRUE(route_by_domain) && !has_concept) {
+    stop("`concept` data.frame must be provided when `route_by_domain = TRUE`.", call. = FALSE)
+  }
+
+  compiled <- rrh_compile_sql(
+    spec,
+    dialect = "duckdb",
+    include_ddl = TRUE,
+    include_eras = run_eras,
+    route_by_domain = route_by_domain,
+    qualify_schemas = FALSE
+  )
+  for (stmt in c(compiled$ddl, compiled$dml, compiled$domain_routing, compiled$eras)) {
     DBI::dbExecute(con, stmt)
   }
 
+  routable_tbls <- c("condition_occurrence", "drug_exposure", "procedure_occurrence", "measurement", "observation")
+  spec_targets <- vapply(spec$table_mappings, function(tm) tm$target_table, character(1L))
   cdm_tables_built <- DBI::dbListTables(con)
   target_candidates <- unique(c(
-    vapply(spec$table_mappings, function(tm) tm$target_table, character(1L)),
+    spec_targets,
+    if (isTRUE(route_by_domain) && any(routable_tbls %in% spec_targets)) routable_tbls else character(0),
     if (isTRUE(run_eras)) c("observation_period", "condition_era", "drug_era", "cdm_source") else character(0)
   ))
   pop_tbls <- intersect(target_candidates, cdm_tables_built)
@@ -131,6 +162,24 @@ rrh_dry_run <- function(
       ))$n[[1L]])
     }
 
+    # fkDomain check when concept table is loaded
+    fk_dom_cnt <- 0L
+    expected_dom_map <- c(
+      condition_occurrence = "Condition",
+      drug_exposure = "Drug",
+      procedure_occurrence = "Procedure",
+      measurement = "Measurement",
+      observation = "Observation"
+    )
+    if (isTRUE(has_concept) && (tt %in% names(expected_dom_map)) && length(main_cids) > 0L && n_r > 0L) {
+      mc <- .quote_ident(main_cids[[1L]], "duckdb")
+      exp_d <- expected_dom_map[[tt]]
+      fk_dom_cnt <- as.integer(DBI::dbGetQuery(con, sprintf(
+        "SELECT CAST(COUNT(*) AS INTEGER) AS n FROM %s t INNER JOIN \"concept\" c ON t.%s = c.concept_id WHERE t.%s > 0 AND c.domain_id <> '%s';",
+        qt, mc, mc, exp_d
+      ))$n[[1L]])
+    }
+
     dq_rows[[i]] <- data.frame(
       table_name = tt,
       n_rows = n_r,
@@ -138,6 +187,7 @@ rrh_dry_run <- function(
       unmapped_concepts = unmapped_cnt,
       pct_unmapped = if (n_r > 0L) round(100.0 * unmapped_cnt / n_r, 2) else 0.0,
       orphan_count = orphan_cnt,
+      fk_domain_violations = fk_dom_cnt,
       stringsAsFactors = FALSE
     )
 
@@ -147,17 +197,18 @@ rrh_dry_run <- function(
   }
 
   counts_df <- if (length(count_rows)) do.call(rbind, count_rows) else data.frame(table_name = character(0), n_rows = integer(0), stringsAsFactors = FALSE)
-  dq_df <- if (length(dq_rows)) do.call(rbind, dq_rows) else data.frame(table_name = character(0), n_rows = integer(0), null_violations = integer(0), unmapped_concepts = integer(0), pct_unmapped = numeric(0), orphan_count = integer(0), stringsAsFactors = FALSE)
+  dq_df <- if (length(dq_rows)) do.call(rbind, dq_rows) else data.frame(table_name = character(0), n_rows = integer(0), null_violations = integer(0), unmapped_concepts = integer(0), pct_unmapped = numeric(0), orphan_count = integer(0), fk_domain_violations = integer(0), stringsAsFactors = FALSE)
 
   structure(
     list(
       table_counts = counts_df,
       dq_checks = dq_df,
       dq_summary = list(
-        passed = (sum(dq_df$null_violations) == 0L && sum(dq_df$orphan_count) == 0L),
+        passed = (sum(dq_df$null_violations) == 0L && sum(dq_df$orphan_count) == 0L && sum(dq_df$fk_domain_violations) == 0L),
         total_rows = sum(counts_df$n_rows),
         total_null_violations = sum(dq_df$null_violations),
-        total_orphans = sum(dq_df$orphan_count)
+        total_orphans = sum(dq_df$orphan_count),
+        total_fk_domain_violations = sum(dq_df$fk_domain_violations)
       ),
       compiled_sql = compiled,
       tables = out_tables
