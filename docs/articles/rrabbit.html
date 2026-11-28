@@ -25,7 +25,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rrabbit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -139,7 +139,7 @@ toy or directory data and computes pre-flight data quality checks:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pg</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rrh_compile_sql.html">rrh_compile_sql</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">spec</span>, dialect <span class="op">=</span> <span class="st">"postgresql"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/substr.html" class="external-link">substr</a></span><span class="op">(</span><span class="va">pg</span><span class="op">$</span><span class="va">sql</span>, <span class="fl">1L</span>, <span class="fl">320L</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] "-- Compiled by rrabbit 0.1.0 (dialect: postgresql | CDM 5.4)\n\n-- DAG execution order: person -&gt; visit_occurrence -&gt; condition_occurrence -&gt; drug_exposure -&gt; image_occurrence\n\n\n\nCREATE TABLE IF NOT EXISTS \"person\" (\n  \"person_id\" BIGINT,\n  \"gender_concept_id\" INTEGER,\n  \"year_of_birth\" INTEGER,\n  \"month_of_birth\" INTEGE"</span></span>
+<span><span class="co">#&gt; [1] "-- Compiled by rrabbit 0.2.0 (dialect: postgresql | CDM 5.4)\n\n-- DAG execution order: person -&gt; visit_occurrence -&gt; condition_occurrence -&gt; drug_exposure -&gt; image_occurrence\n\n\n\nCREATE TABLE IF NOT EXISTS \"person\" (\n  \"person_id\" BIGINT,\n  \"gender_concept_id\" INTEGER,\n  \"year_of_birth\" INTEGER,\n  \"month_of_birth\" INTEGE"</span></span>
 <span></span>
 <span><span class="va">dr</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rrh_dry_run.html">rrh_dry_run</a></span><span class="op">(</span><span class="va">demo</span><span class="op">$</span><span class="va">spec</span>, <span class="va">demo</span><span class="op">$</span><span class="va">source_data</span>, stcm <span class="op">=</span> <span class="va">demo</span><span class="op">$</span><span class="va">stcm</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">dr</span><span class="op">)</span></span>
@@ -166,16 +166,16 @@ toy or directory data and computes pre-flight data quality checks:</p>
 <span><span class="co">#&gt; 7        condition_era      3               0                 0            0</span></span>
 <span><span class="co">#&gt; 8             drug_era      2               0                 0            0</span></span>
 <span><span class="co">#&gt; 9           cdm_source      1               0                 0            0</span></span>
-<span><span class="co">#&gt;   orphan_count</span></span>
-<span><span class="co">#&gt; 1            0</span></span>
-<span><span class="co">#&gt; 2            0</span></span>
-<span><span class="co">#&gt; 3            0</span></span>
-<span><span class="co">#&gt; 4            0</span></span>
-<span><span class="co">#&gt; 5            0</span></span>
-<span><span class="co">#&gt; 6            0</span></span>
-<span><span class="co">#&gt; 7            0</span></span>
-<span><span class="co">#&gt; 8            0</span></span>
-<span><span class="co">#&gt; 9            0</span></span></code></pre></div>
+<span><span class="co">#&gt;   orphan_count fk_domain_violations</span></span>
+<span><span class="co">#&gt; 1            0                    0</span></span>
+<span><span class="co">#&gt; 2            0                    0</span></span>
+<span><span class="co">#&gt; 3            0                    0</span></span>
+<span><span class="co">#&gt; 4            0                    0</span></span>
+<span><span class="co">#&gt; 5            0                    0</span></span>
+<span><span class="co">#&gt; 6            0                    0</span></span>
+<span><span class="co">#&gt; 7            0                    0</span></span>
+<span><span class="co">#&gt; 8            0                    0</span></span>
+<span><span class="co">#&gt; 9            0                    0</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="interoperate-with-rabbit-in-a-hat-generate-offline-docs">4. Interoperate with Rabbit-in-a-Hat &amp; Generate Offline

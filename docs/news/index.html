@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">rrabbit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,6 +33,13 @@
       <small>Source: <a href="https://github.com/lauyeehow1986-hub/rrabbit/blob/HEAD/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.0" id="rrabbit-020">rrabbit 0.2.0<a class="anchor" aria-label="anchor" href="#rrabbit-020"></a></h2>
+<ul><li>
+<strong>Built-in OMOP <code>fkDomain</code> routing (<code>route_by_domain = TRUE</code>)</strong>: <code><a href="../reference/rrh_compile_sql.html">rrh_compile_sql()</a></code> can now emit post-load <code>domain_routing</code> SQL statements that move cross-domain events to the OMOP table matching <code>concept.domain_id</code> (<code>condition_occurrence</code>, <code>measurement</code>, <code>procedure_occurrence</code>, and <code>observation</code>) and extend <code>observation_period</code> derivation across all clinical event tables.</li>
+<li>
+<strong>Cross-domain <code>fk_domain_violations</code> verification in <code><a href="../reference/rrh_dry_run.html">rrh_dry_run()</a></code></strong>: <code><a href="../reference/rrh_dry_run.html">rrh_dry_run()</a></code> now accepts an optional <code>concept</code> vocabulary data frame and <code>route_by_domain = FALSE/TRUE</code>, reporting <code>fk_domain_violations</code> per table and <code>total_fk_domain_violations</code> in <code>dq_summary</code> while failing <code>dq_summary$passed</code> on any domain mismatch.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="rrabbit-010">rrabbit 0.1.0<a class="anchor" aria-label="anchor" href="#rrabbit-010"></a></h2>
 <ul><li>Initial release of <strong>rrabbit</strong>, a pure-R, zero-Java declarative ETL workbench replacing OHDSI Rabbit-in-a-Hat for OMOP Common Data Model (CDM) implementations.</li>

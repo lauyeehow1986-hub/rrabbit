@@ -14,6 +14,7 @@ rrh_compile_sql(
   include_ddl = TRUE,
   include_eras = TRUE,
   qualify_schemas = FALSE,
+  route_by_domain = FALSE,
   path = NULL
 )
 ```
@@ -45,6 +46,14 @@ rrh_compile_sql(
   Logical; qualify table names with `spec$source_schema_name` and
   `spec$cdm_schema_name`. Default `FALSE`.
 
+- route_by_domain:
+
+  Logical; emit post-load `fkDomain` routing SQL that moves mapped
+  events to the OMOP table matching `concept.domain_id` (e.g., SNOMED
+  Observation/Measurement/Condition codes appearing in a procedures
+  extract). Requires a `concept` table in the target CDM schema. Default
+  `FALSE`.
+
 - path:
 
   Optional file path to write the compiled SQL script.
@@ -52,7 +61,8 @@ rrh_compile_sql(
 ## Value
 
 A list with `dialect`, `ddl` (character vector), `dml` (character
-vector), `eras` (character vector), and `sql` (combined script string).
+vector), `domain_routing` (character vector), `eras` (character vector),
+and `sql` (combined script string).
 
 ## Examples
 

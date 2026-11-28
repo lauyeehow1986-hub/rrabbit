@@ -13,7 +13,7 @@ cdm_source tables without requiring Java or SqlRender."><meta property="og:image
 
     <a class="navbar-brand me-2" href="../index.html">rrabbit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,6 +55,7 @@ optional derived <code>observation_period</code>, <code>condition_era</code>, <c
 <span>  include_ddl <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  include_eras <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  qualify_schemas <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  route_by_domain <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  path <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -88,6 +89,14 @@ are mapped. Default <code>TRUE</code>.</p></dd>
 <code>spec$source_schema_name</code> and <code>spec$cdm_schema_name</code>. Default <code>FALSE</code>.</p></dd>
 
 
+<dt id="arg-route-by-domain">route_by_domain<a class="anchor" aria-label="anchor" href="#arg-route-by-domain"></a></dt>
+<dd><p>Logical; emit post-load <code>fkDomain</code> routing SQL that
+moves mapped events to the OMOP table matching <code>concept.domain_id</code> (e.g.,
+SNOMED Observation/Measurement/Condition codes appearing in a procedures
+extract). Requires a <code>concept</code> table in the target CDM schema. Default
+<code>FALSE</code>.</p></dd>
+
+
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Optional file path to write the compiled SQL script.</p></dd>
 
@@ -95,7 +104,8 @@ are mapped. Default <code>TRUE</code>.</p></dd>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list with <code>dialect</code>, <code>ddl</code> (character vector), <code>dml</code> (character
-vector), <code>eras</code> (character vector), and <code>sql</code> (combined script string).</p>
+vector), <code>domain_routing</code> (character vector), <code>eras</code> (character vector),
+and <code>sql</code> (combined script string).</p>
     </div>
 
     <div class="section level2">

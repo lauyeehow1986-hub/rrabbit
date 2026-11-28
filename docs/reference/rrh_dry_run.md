@@ -15,7 +15,9 @@ rrh_dry_run(
   spec,
   source_data,
   stcm = NULL,
+  concept = NULL,
   run_eras = TRUE,
+  route_by_domain = FALSE,
   keep_tables = TRUE,
   threads = NULL
 )
@@ -37,10 +39,23 @@ rrh_dry_run(
   Optional `SOURCE_TO_CONCEPT_MAP` data.frame (overrides
   `spec$vocab_mappings` when supplied).
 
+- concept:
+
+  Optional OMOP `concept` vocabulary data.frame containing at least
+  `concept_id` and `domain_id`. When supplied, enables `fkDomain`
+  routing (when `route_by_domain = TRUE`) and reports
+  `fk_domain_violations` in `dq_checks`. Default `NULL`.
+
 - run_eras:
 
   Logical; generate derived `observation_period`, `condition_era`,
   `drug_era`, and `cdm_source` tables. Default `TRUE`.
+
+- route_by_domain:
+
+  Logical; route mapped events to the OMOP table matching
+  `concept.domain_id`. Requires `concept` to be provided. Default
+  `FALSE`.
 
 - keep_tables:
 

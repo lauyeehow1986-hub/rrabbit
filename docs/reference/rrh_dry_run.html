@@ -19,7 +19,7 @@ foreign-key orphan checks)."><meta property="og:image" content="https://lauyeeho
 
     <a class="navbar-brand me-2" href="../index.html">rrabbit</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -62,7 +62,9 @@ foreign-key orphan checks).</p>
 <span>  <span class="va">spec</span>,</span>
 <span>  <span class="va">source_data</span>,</span>
 <span>  stcm <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  concept <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  run_eras <span class="op">=</span> <span class="cn">TRUE</span>,</span>
+<span>  route_by_domain <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  keep_tables <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  threads <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -86,9 +88,22 @@ foreign-key orphan checks).</p>
 <code>spec$vocab_mappings</code> when supplied).</p></dd>
 
 
+<dt id="arg-concept">concept<a class="anchor" aria-label="anchor" href="#arg-concept"></a></dt>
+<dd><p>Optional OMOP <code>concept</code> vocabulary data.frame containing at
+least <code>concept_id</code> and <code>domain_id</code>. When supplied, enables <code>fkDomain</code>
+routing (when <code>route_by_domain = TRUE</code>) and reports <code>fk_domain_violations</code>
+in <code>dq_checks</code>. Default <code>NULL</code>.</p></dd>
+
+
 <dt id="arg-run-eras">run_eras<a class="anchor" aria-label="anchor" href="#arg-run-eras"></a></dt>
 <dd><p>Logical; generate derived <code>observation_period</code>,
 <code>condition_era</code>, <code>drug_era</code>, and <code>cdm_source</code> tables. Default <code>TRUE</code>.</p></dd>
+
+
+<dt id="arg-route-by-domain">route_by_domain<a class="anchor" aria-label="anchor" href="#arg-route-by-domain"></a></dt>
+<dd><p>Logical; route mapped events to the OMOP table
+matching <code>concept.domain_id</code>. Requires <code>concept</code> to be provided. Default
+<code>FALSE</code>.</p></dd>
 
 
 <dt id="arg-keep-tables">keep_tables<a class="anchor" aria-label="anchor" href="#arg-keep-tables"></a></dt>
