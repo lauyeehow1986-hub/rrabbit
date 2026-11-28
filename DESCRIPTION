@@ -2,7 +2,7 @@ Package: rrabbit
 Title: Privacy-Preserving Declarative 'OMOP' Mapping Workbench
 Version: 0.1.0
 Authors@R: person(given = "Yee How", family = "Lau", email = "lauyeehow1986@gmail.com", role = c("aut", "cre", "cph"))
-Description: Designs, validates, compiles, dry-runs, and documents Observational Health Data Sciences and Informatics ('OHDSI') Observational Medical Outcomes Partnership ('OMOP') Common Data Model ('CDM') Extract, Transform, and Load (ETL) specifications without requiring 'Java'. Replacing the 'OHDSI' 'Rabbit-in-a-Hat' desktop tool, rrh_read_scan_report() and rrh_suggest_mappings() ingest source profiling reports and propose 'CDM' v5.4, v5.3, Medical Imaging 'CDM' (MI-CDM), and Stem Table mappings with bidirectional 'Rabbit-in-a-Hat' compressed 'JavaScript' Object Notation (JSON) interoperability via rrh_read_riah() and rrh_write_riah(). Built-in governance via rrh_plan_dag() and rrh_validate_spec() verifies Directed Acyclic Graph (DAG) table ordering, required non-null columns, and personally identifiable information (PII) exposure in source-value fields before execution. Zero-dependency multi-dialect Structured Query Language (SQL) via rrh_compile_sql(), 'dplyr' and 'targets' scaffolding, local 'DuckDB' dry-runs via rrh_dry_run(), offline HyperText Markup Language (HTML), 'Markdown', and Rich Text Format (RTF) documentation via rrh_write_etl_doc(), and an optional 'Shiny' visual mapper via rrh_launch_app() complete the workflow.
+Description: Designs, validates, compiles, dry-runs, and documents Observational Health Data Sciences and Informatics ('OHDSI') Observational Medical Outcomes Partnership ('OMOP') Common Data Model ('CDM') extract, transform, and load specifications without requiring 'Java'. Replacing the 'OHDSI' 'Rabbit-in-a-Hat' desktop tool, rrh_read_scan_report() and rrh_suggest_mappings() ingest source profiling reports and propose 'CDM' v5.4, v5.3, Medical Imaging 'CDM', and Stem Table mappings with bidirectional 'Rabbit-in-a-Hat' compressed 'JavaScript' Object Notation (JSON) interoperability via rrh_read_riah() and rrh_write_riah(). Built-in governance via rrh_plan_dag() and rrh_validate_spec() verifies Directed Acyclic Graph (DAG) table ordering, required non-null columns, and personally identifiable information exposure in source-value fields before execution. Zero-dependency multi-dialect Structured Query Language (SQL) via rrh_compile_sql(), 'dplyr' and 'targets' scaffolding, local 'DuckDB' dry-runs via rrh_dry_run(), offline hypertext markup language (HTML), 'Markdown', and rich text format documentation via rrh_write_etl_doc(), and an optional 'Shiny' visual mapper via rrh_launch_app() complete the workflow.
 License: MIT + file LICENSE
 URL: https://github.com/lauyeehow1986-hub/rrabbit,
     https://lauyeehow1986-hub.github.io/rrabbit/
@@ -11,6 +11,8 @@ Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
 VignetteBuilder: knitr
+Depends:
+    R (>= 4.1.0)
 Imports:
     DBI,
     duckdb,

@@ -36,7 +36,7 @@ tmp <- tempfile(fileext = ".json.gz")
 rrh_write_riah(demo$spec, tmp)
 spec2 <- rrh_read_riah(tmp)
 print(spec2)
-#> <rrh_etl_spec: 'fileb0ec17a723e8' | target CDM 5.4>
+#> <rrh_etl_spec: 'file7eb014a76c91' | target CDM 5.4>
 #>   Source tables known: 5 | Table mappings: 5 | Field mappings: 34
 #>   Vocabulary crosswalks attached: 0
 #>   Links: patients->person, encounters->visit_occurrence, conditions->condition_occurrence, drugs->drug_exposure, imaging_studies->image_occurrence

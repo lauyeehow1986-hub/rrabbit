@@ -2,6 +2,13 @@
 
 Initial CRAN submission of `rrabbit` (`0.1.0`).
 
+## Resubmission
+
+This resubmission resolves the two NOTEs reported by CRAN's incoming auto-check (`00check.log`):
+
+* **Rd line widths (`rrh_add_field_mapping.Rd`)**: Wrapped the `\examples{}` call across lines `< 80` characters and explicitly added `Depends: R (>= 4.1.0)` for base pipe (`|>`) usage.
+* **`DESCRIPTION` spelling (`CDM`, `ETL`, `HyperText`, `PII`, `RTF`)**: Replaced flagged unquoted/hyphenated abbreviations and capitalization in `Description` with plain prose wording (`extract, transform, and load`, `Medical Imaging 'CDM'`, `personally identifiable information`, `hypertext markup language (HTML)`, and `rich text format`).
+
 ## Test environments
 
 * Local Windows 11 x64 (`x86_64-w64-mingw32`), R 4.5.2 (standard `--as-cran` and `_R_CHECK_DEPENDS_ONLY_=true` `noSuggests` checks)

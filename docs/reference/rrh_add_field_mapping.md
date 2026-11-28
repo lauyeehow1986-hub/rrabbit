@@ -69,7 +69,10 @@ Updated `rrh_etl_spec` object.
 ``` r
 spec <- rrh_new_spec("demo") |>
   rrh_add_table_mapping("patients", "person") |>
-  rrh_add_field_mapping("patients", "person", "patient_id", "person_id", "CAST(src.patient_id AS BIGINT)")
+  rrh_add_field_mapping(
+    "patients", "person", "patient_id", "person_id",
+    "CAST(src.patient_id AS BIGINT)"
+  )
 print(spec)
 #> <rrh_etl_spec: 'demo' | target CDM 5.4>
 #>   Source tables known: 0 | Table mappings: 1 | Field mappings: 1

@@ -122,7 +122,10 @@ rrh_add_table_mapping <- function(
 #' @examples
 #' spec <- rrh_new_spec("demo") |>
 #'   rrh_add_table_mapping("patients", "person") |>
-#'   rrh_add_field_mapping("patients", "person", "patient_id", "person_id", "CAST(src.patient_id AS BIGINT)")
+#'   rrh_add_field_mapping(
+#'     "patients", "person", "patient_id", "person_id",
+#'     "CAST(src.patient_id AS BIGINT)"
+#'   )
 #' print(spec)
 #' @export
 rrh_add_field_mapping <- function(
